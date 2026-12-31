@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Super Quiz</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Arial, sans-serif; background: linear-gradient(135deg, #ff9a9e, #fad0c4, #a1c4fd, #c2e9fb); min-height: 100vh; display: flex; justify-content: center; align-items: center; padding: 20px; }
+  .carte { background: white; border-radius: 24px; padding: 32px; max-width: 560px; width: 100%; box-shadow: 0 10px 30px rgba(0,0,0,0.2); text-align: center; }
+  h1 { margin-top: 0; color: #6a11cb; }
+  button { border: none; border-radius: 14px; padding: 14px 20px; margin: 6px 0; width: 100%; font-size: 17px; color: white; cursor: pointer; transition: transform 0.1s; }
+  button:hover { transform: scale(1.03); }
+  .sciences { background: #11998e; }
+  .cinema { background: #f7971e; }
+  .geo { background: #3a7bd5; }
+  .choix { background: #8e54e9; }
+  .bonne { background: #2ecc71 !important; }
+  .mauvaise { background: #e74c3c !important; }
+  .score { font-size: 22px; font-weight: bold; color: #333; }
+  .cache { display: none; }
+</style>
+</head>
+<body>
+<div class="carte">
+  <div id="accueil">
+    <h1>Super Quiz</h1>
+    <p>Choisis ton thème :</p>
+    <button class="sciences" onclick="demarrer('sciences')">Sciences</button>
+    <button class="cinema" onclick="demarrer('cinema')">Cinéma</button>
+    <button class="geo" onclick="demarrer('geo')">Géographie</button>
+  </div>
+  <div id="jeu" class="cache">
+    <p id="progression"></p>
+    <h2 id="question"></h2>
+    <div id="reponses"></div>
+  </div>
+  <div id="fin" class="cache">
+    <h1>Terminé !</h1>
+    <p class="score" id="score"></p>
+    <button class="choix" onclick="retour()">Rejouer</button>
+  </div>
+</div>
+<script>
+const quiz = {
+  sciences: [
+    { q: "Quelle planète est la plus proche du Soleil ?", r: ["Vénus", "Mercure", "Mars"], bonne: 1 },
+    { q: "Quel gaz respire-t-on pour vivre ?", r: ["L'oxygène", "L'azote", "Le gaz carbonique"], bonne: 0 },
+    { q: "Combien y a-t-il d'os environ chez un adulte ?", r: ["106", "206", "306"], bonne: 1 },
+    { q: "À quelle température l'eau bout-elle, en degrés Celsius ?", r: ["50", "100", "150"], bonne: 1 }
+  ],
+  cinema: [
+    { q: "Qui a réalisé le film Titanic ?", r: ["James Cameron", "Steven Spielberg", "Ridley Scott"], bonne: 0 },
+    { q: "Comment s'appelle le lion dans Le Roi Lion ?", r: ["Mufasa", "Simba", "Scar"], bonne: 1 },
+    { q: "Dans quel film trouve-t-on le personnage de Dory ?", r: ["Némo", "Cars", "Toy Story"], bonne: 0 },
+    { q: "Qui joue Jack Sparrow dans Pirates des Caraïbes ?", r: ["Brad Pitt", "Johnny Depp", "Tom Cruise"], bonne: 1 }
+  ],
+  geo: [
+    { q: "Quelle est la capitale de l'Espagne ?", r: ["Barcelone", "Madrid", "Séville"], bonne: 1 },
+    { q: "Quel est le plus grand océan du monde ?", r: ["L'Atlantique", "L'Indien", "Le Pacifique"], bonne: 2 },
+    { q: "Sur quel continent se trouve l'Égypte ?", r: ["L'Asie", "L'Afrique", "L'Europe"], bonne: 1 },
+    { q: "Quel fleuve traverse Paris ?", r: ["La Loire", "Le Rhône", "La Seine"], bonne: 2 }
+  ]
+};
+
+let theme, index, points;
+
+function demarrer(t) {
+  theme = t; index = 0; points = 0;
+  document.getElementById('accueil').classList.add('cache');
+  document.getElementById('fin').classList.add('cache');
+  document.getElementById('jeu').classList.remove('cache');
+  afficher();
+}
+
+function afficher() {
+  const q = quiz[theme][index];
+  document.getElementById('progression').textContent = 'Question ' + (index + 1) + ' sur ' + quiz[theme].length;
+  document.getElementById('question').textContent = q.q;
+  const zone = document.getElementById('reponses');
+  zone.innerHTML = '';
+  q.r.forEach(function(texte, i) {
+    const b = document.createElement('button');
+    b.className = 'choix';
+    b.textContent = texte;
+    b.onclick = function() { repondre(i, b); };
+    zone.appendChild(b);
+  });
+}
+
+function repondre(i, bouton) {
+  const q = quiz[theme][index];
+  const boutons = document.querySelectorAll('#reponses button');
+  boutons.forEach(function(b) { b.disabled = true; });
+  if (i === q.bonne) { points++; bouton.classList.add('bonne'); }
+  else { bouton.classList.add('mauvaise'); boutons[q.bonne].classList.add('bonne'); }
+  setTimeout(function() {
+    index++;
+    if (index < quiz[theme].length) { afficher(); } else { terminer(); }
+  }, 1200);
+}
+
+function terminer() {
+  document.getElementById('jeu').classList.add('cache');
+  document.getElementById('fin').classList.remove('cache');
+  document.getElementById('score').textContent = 'Ton score : ' + points + ' sur ' + quiz[theme].length;
+}
+
+function retour() {
+  document.getElementById('fin').classList.add('cache');
+  document.getElementById('accueil').classList.remove('cache');
+}
+</script>
+</body>
+</html>
