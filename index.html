@@ -6,110 +6,284 @@
 <title>Super Quiz</title>
 <style>
   * { box-sizing: border-box; }
-  body { margin: 0; font-family: Arial, sans-serif; background: linear-gradient(135deg, #ff9a9e, #fad0c4, #a1c4fd, #c2e9fb); min-height: 100vh; display: flex; justify-content: center; align-items: center; padding: 20px; }
-  .carte { background: white; border-radius: 24px; padding: 32px; max-width: 560px; width: 100%; box-shadow: 0 10px 30px rgba(0,0,0,0.2); text-align: center; }
-  h1 { margin-top: 0; color: #6a11cb; }
-  button { border: none; border-radius: 14px; padding: 14px 20px; margin: 6px 0; width: 100%; font-size: 17px; color: white; cursor: pointer; transition: transform 0.1s; }
-  button:hover { transform: scale(1.03); }
-  .sciences { background: #11998e; }
-  .cinema { background: #f7971e; }
-  .geo { background: #3a7bd5; }
-  .choix { background: #8e54e9; }
-  .bonne { background: #2ecc71 !important; }
-  .mauvaise { background: #e74c3c !important; }
-  .score { font-size: 22px; font-weight: bold; color: #333; }
+  body { margin: 0; font-family: 'Segoe UI', Arial, sans-serif; min-height: 100vh; display: flex; justify-content: center; align-items: center; padding: 20px; color: #2d2a4a; background: linear-gradient(135deg, #7f00ff, #e100ff, #ff6a88, #ffb347); background-size: 300% 300%; animation: fond 12s ease infinite; }
+  @keyframes fond { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+  .carte { background: rgba(255,255,255,0.97); border-radius: 28px; padding: 32px 28px; max-width: 620px; width: 100%; box-shadow: 0 20px 50px rgba(0,0,0,0.3); text-align: center; }
+  h1 { margin: 0 0 6px; font-size: 38px; background: linear-gradient(90deg, #7f00ff, #ff3d81); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  h2 { font-size: 22px; margin: 14px 0 20px; }
+  h3 { margin: 22px 0 10px; font-size: 16px; color: #6b6890; text-transform: uppercase; letter-spacing: 1px; }
+  .sous-titre { margin: 0 0 8px; color: #6b6890; }
+  .grille { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .theme { border: none; border-radius: 18px; padding: 20px 10px; font-size: 18px; font-weight: bold; color: white; cursor: pointer; box-shadow: 0 6px 14px rgba(0,0,0,0.18); transition: transform 0.15s, box-shadow 0.15s; }
+  .theme span { display: block; font-size: 34px; margin-bottom: 6px; }
+  .theme:hover { transform: translateY(-4px) scale(1.03); box-shadow: 0 12px 22px rgba(0,0,0,0.25); }
+  .theme.choisi { outline: 5px solid #2d2a4a; outline-offset: 2px; }
+  .nombres { display: flex; gap: 12px; justify-content: center; }
+  .nombre { flex: 1; border: 3px solid #7f00ff; background: white; color: #7f00ff; border-radius: 14px; padding: 12px 0; font-size: 18px; font-weight: bold; cursor: pointer; transition: all 0.15s; }
+  .nombre:hover { background: #f1e4ff; }
+  .nombre.choisi { background: #7f00ff; color: white; }
+  .lancer { margin-top: 24px; width: 100%; border: none; border-radius: 16px; padding: 16px; font-size: 20px; font-weight: bold; color: white; cursor: pointer; background: linear-gradient(90deg, #ff3d81, #ff9a3d); box-shadow: 0 8px 18px rgba(255,61,129,0.4); transition: transform 0.15s; }
+  .lancer:hover { transform: scale(1.03); }
+  .lancer:disabled { background: #cfcde0; box-shadow: none; cursor: not-allowed; transform: none; }
+  .barre { height: 12px; background: #ece9f7; border-radius: 10px; overflow: hidden; margin: 10px 0 6px; }
+  .barre div { height: 100%; width: 0%; background: linear-gradient(90deg, #7f00ff, #ff3d81); border-radius: 10px; transition: width 0.4s; }
+  .infos { display: flex; justify-content: space-between; color: #6b6890; font-size: 15px; }
+  .reponse { display: block; width: 100%; margin: 10px 0; padding: 16px; border: 3px solid #e3dff5; background: white; border-radius: 16px; font-size: 18px; color: #2d2a4a; cursor: pointer; transition: all 0.15s; }
+  .reponse:hover:not(:disabled) { border-color: #7f00ff; background: #f6edff; transform: translateX(4px); }
+  .reponse.bonne { background: #2ecc71; border-color: #2ecc71; color: white; }
+  .reponse.mauvaise { background: #ff4d6d; border-color: #ff4d6d; color: white; }
+  .gros { font-size: 64px; margin: 10px 0; }
+  .score { font-size: 28px; font-weight: bold; margin: 8px 0; }
+  .bouton { margin: 8px 6px 0; border: none; border-radius: 14px; padding: 14px 22px; font-size: 18px; font-weight: bold; color: white; cursor: pointer; background: #7f00ff; transition: transform 0.15s; }
+  .bouton:hover { transform: scale(1.05); }
+  .bouton.second { background: #ff3d81; }
   .cache { display: none; }
 </style>
 </head>
 <body>
 <div class="carte">
+
   <div id="accueil">
     <h1>Super Quiz</h1>
-    <p>Choisis ton thème :</p>
-    <button class="sciences" onclick="demarrer('sciences')">Sciences</button>
-    <button class="cinema" onclick="demarrer('cinema')">Cinéma</button>
-    <button class="geo" onclick="demarrer('geo')">Géographie</button>
+    <p class="sous-titre">Teste tes connaissances !</p>
+    <h3>1. Choisis un thème</h3>
+    <div class="grille" id="themes"></div>
+    <h3>2. Combien de questions ?</h3>
+    <div class="nombres" id="nombres"></div>
+    <button class="lancer" id="lancer" disabled onclick="demarrer()">C'est parti !</button>
   </div>
+
   <div id="jeu" class="cache">
-    <p id="progression"></p>
+    <div class="infos"><span id="progression"></span><span id="points"></span></div>
+    <div class="barre"><div id="barre"></div></div>
     <h2 id="question"></h2>
     <div id="reponses"></div>
   </div>
+
   <div id="fin" class="cache">
+    <div class="gros" id="emoji"></div>
     <h1>Terminé !</h1>
     <p class="score" id="score"></p>
-    <button class="choix" onclick="retour()">Rejouer</button>
+    <p id="message"></p>
+    <button class="bouton" onclick="rejouer()">Rejouer ce thème</button>
+    <button class="bouton second" onclick="accueil()">Changer de thème</button>
   </div>
+
 </div>
+
 <script>
+const themes = {
+  sciences:  { nom: "Sciences",     icone: "🔬", couleur: "#11998e" },
+  cinema:    { nom: "Cinéma",       icone: "🎬", couleur: "#f7971e" },
+  geo:       { nom: "Géographie",  icone: "🌍", couleur: "#3a7bd5" },
+  histoire:  { nom: "Histoire",     icone: "🏰", couleur: "#b24592" },
+  sport:     { nom: "Sport",        icone: "⚽", couleur: "#e53935" },
+  musique:   { nom: "Musique",      icone: "🎵", couleur: "#8e54e9" }
+};
+
 const quiz = {
   sciences: [
     { q: "Quelle planète est la plus proche du Soleil ?", r: ["Vénus", "Mercure", "Mars"], bonne: 1 },
     { q: "Quel gaz respire-t-on pour vivre ?", r: ["L'oxygène", "L'azote", "Le gaz carbonique"], bonne: 0 },
     { q: "Combien y a-t-il d'os environ chez un adulte ?", r: ["106", "206", "306"], bonne: 1 },
-    { q: "À quelle température l'eau bout-elle, en degrés Celsius ?", r: ["50", "100", "150"], bonne: 1 }
+    { q: "À quelle température l'eau bout-elle, en degrés Celsius ?", r: ["50", "100", "150"], bonne: 1 },
+    { q: "Quelle est la plus grande planète du système solaire ?", r: ["Saturne", "Jupiter", "Neptune"], bonne: 1 },
+    { q: "Quel est le symbole chimique de l'or ?", r: ["Or", "Ag", "Au"], bonne: 2 },
+    { q: "Quel organe pompe le sang dans le corps ?", r: ["Le foie", "Le cœur", "Le poumon"], bonne: 1 },
+    { q: "Combien de pattes a une araignée ?", r: ["6", "8", "10"], bonne: 1 },
+    { q: "Quelle force nous attire vers le sol ?", r: ["Le magnétisme", "La gravité", "Le vent"], bonne: 1 },
+    { q: "Quel animal est un mammifère ?", r: ["Le requin", "Le dauphin", "Le thon"], bonne: 1 }
   ],
   cinema: [
     { q: "Qui a réalisé le film Titanic ?", r: ["James Cameron", "Steven Spielberg", "Ridley Scott"], bonne: 0 },
     { q: "Comment s'appelle le lion dans Le Roi Lion ?", r: ["Mufasa", "Simba", "Scar"], bonne: 1 },
-    { q: "Dans quel film trouve-t-on le personnage de Dory ?", r: ["Némo", "Cars", "Toy Story"], bonne: 0 },
-    { q: "Qui joue Jack Sparrow dans Pirates des Caraïbes ?", r: ["Brad Pitt", "Johnny Depp", "Tom Cruise"], bonne: 1 }
+    { q: "Dans quel film trouve-t-on le personnage de Dory ?", r: ["Le Monde de Némo", "Cars", "Toy Story"], bonne: 0 },
+    { q: "Qui joue Jack Sparrow dans Pirates des Caraïbes ?", r: ["Brad Pitt", "Johnny Depp", "Tom Cruise"], bonne: 1 },
+    { q: "Comment s'appelle le sorcier à lunettes créé par J.K. Rowling ?", r: ["Harry Potter", "Percy Jackson", "Merlin"], bonne: 0 },
+    { q: "Dans quel film entend-on « Que la Force soit avec toi » ?", r: ["Star Trek", "Star Wars", "Matrix"], bonne: 1 },
+    { q: "Quel est le nom du robot de Pixar qui nettoie la Terre ?", r: ["WALL-E", "R2-D2", "Bumblebee"], bonne: 0 },
+    { q: "Qui est le réalisateur du film Jurassic Park ?", r: ["George Lucas", "Steven Spielberg", "Tim Burton"], bonne: 1 },
+    { q: "Quel film raconte l'histoire d'un ogre vert ?", r: ["Shrek", "Madagascar", "Kung Fu Panda"], bonne: 0 },
+    { q: "Dans La Reine des neiges, comment s'appelle le bonhomme de neige ?", r: ["Olaf", "Sven", "Kristoff"], bonne: 0 }
   ],
   geo: [
     { q: "Quelle est la capitale de l'Espagne ?", r: ["Barcelone", "Madrid", "Séville"], bonne: 1 },
     { q: "Quel est le plus grand océan du monde ?", r: ["L'Atlantique", "L'Indien", "Le Pacifique"], bonne: 2 },
     { q: "Sur quel continent se trouve l'Égypte ?", r: ["L'Asie", "L'Afrique", "L'Europe"], bonne: 1 },
-    { q: "Quel fleuve traverse Paris ?", r: ["La Loire", "Le Rhône", "La Seine"], bonne: 2 }
+    { q: "Quel fleuve traverse Paris ?", r: ["La Loire", "Le Rhône", "La Seine"], bonne: 2 },
+    { q: "Quelle est la capitale de l'Italie ?", r: ["Milan", "Rome", "Naples"], bonne: 1 },
+    { q: "Quel est le plus grand pays du monde ?", r: ["La Chine", "Le Canada", "La Russie"], bonne: 2 },
+    { q: "Quelle montagne est la plus haute du monde ?", r: ["Le Mont Blanc", "L'Everest", "Le Kilimandjaro"], bonne: 1 },
+    { q: "Dans quel pays se trouve la ville de Tokyo ?", r: ["La Chine", "La Corée du Sud", "Le Japon"], bonne: 2 },
+    { q: "Quel désert est le plus grand désert chaud du monde ?", r: ["Le Sahara", "Le Gobi", "Le Kalahari"], bonne: 0 },
+    { q: "Quelle est la capitale de l'Allemagne ?", r: ["Munich", "Hambourg", "Berlin"], bonne: 2 }
+  ],
+  histoire: [
+    { q: "En quelle année a eu lieu la Révolution française ?", r: ["1689", "1789", "1889"], bonne: 1 },
+    { q: "Qui était le premier empereur des Français ?", r: ["Louis XIV", "Napoléon Bonaparte", "Charlemagne"], bonne: 1 },
+    { q: "Quel peuple a construit les pyramides de Gizeh ?", r: ["Les Romains", "Les Égyptiens", "Les Grecs"], bonne: 1 },
+    { q: "En quelle année l'homme a-t-il marché sur la Lune pour la première fois ?", r: ["1959", "1969", "1979"], bonne: 1 },
+    { q: "Comment s'appelait le roi surnommé le Roi-Soleil ?", r: ["Louis XIV", "Louis XVI", "François Ier"], bonne: 0 },
+    { q: "Quelle ville fut détruite par l'éruption du Vésuve en 79 ?", r: ["Rome", "Pompéi", "Carthage"], bonne: 1 },
+    { q: "En quelle année s'est terminée la Seconde Guerre mondiale ?", r: ["1943", "1945", "1950"], bonne: 1 },
+    { q: "Qui a découvert l'Amérique en 1492 ?", r: ["Christophe Colomb", "Vasco de Gama", "Magellan"], bonne: 0 },
+    { q: "Quelle héroïne française a été brûlée à Rouen en 1431 ?", r: ["Marie Curie", "Jeanne d'Arc", "Marie-Antoinette"], bonne: 1 },
+    { q: "En quelle année est tombé le mur de Berlin ?", r: ["1979", "1989", "1999"], bonne: 1 }
+  ],
+  sport: [
+    { q: "Combien de joueurs y a-t-il sur le terrain dans une équipe de football ?", r: ["9", "11", "13"], bonne: 1 },
+    { q: "Dans quel sport utilise-t-on un volant ?", r: ["Le tennis", "Le badminton", "Le squash"], bonne: 1 },
+    { q: "Tous les combien d'années ont lieu les Jeux olympiques d'été ?", r: ["2 ans", "4 ans", "6 ans"], bonne: 1 },
+    { q: "Quelle est la distance d'un marathon, en kilomètres, environ ?", r: ["32", "42", "52"], bonne: 1 },
+    { q: "Dans quel sport peut-on réaliser un smash et un lob ?", r: ["Le tennis", "Le rugby", "Le golf"], bonne: 0 },
+    { q: "Quel pays a gagné la Coupe du monde de football en 2018 ?", r: ["La Croatie", "La France", "Le Brésil"], bonne: 1 },
+    { q: "Combien de joueurs composent une équipe de basket sur le terrain ?", r: ["5", "6", "7"], bonne: 0 },
+    { q: "Quel sport pratique-t-on au Tour de France ?", r: ["La course à pied", "Le cyclisme", "La natation"], bonne: 1 },
+    { q: "Comment appelle-t-on un point au rugby marqué en aplatissant le ballon ?", r: ["Un but", "Un essai", "Un panier"], bonne: 1 },
+    { q: "Dans quel sport gagne-t-on avec un ippon ?", r: ["Le judo", "L'escrime", "La boxe"], bonne: 0 }
+  ],
+  musique: [
+    { q: "Combien de cordes a une guitare classique ?", r: ["4", "6", "8"], bonne: 1 },
+    { q: "Quel instrument a des touches noires et blanches ?", r: ["Le violon", "Le piano", "La flûte"], bonne: 1 },
+    { q: "Quel groupe a chanté Yesterday ?", r: ["Les Rolling Stones", "Les Beatles", "Queen"], bonne: 1 },
+    { q: "Combien y a-t-il de notes dans la gamme de base ?", r: ["5", "7", "9"], bonne: 1 },
+    { q: "Qui est surnommé le Roi de la pop ?", r: ["Elvis Presley", "Michael Jackson", "Prince"], bonne: 1 },
+    { q: "Quel instrument utilise des baguettes ?", r: ["La batterie", "La harpe", "Le saxophone"], bonne: 0 },
+    { q: "Quel compositeur a écrit La Lettre à Élise ?", r: ["Mozart", "Beethoven", "Bach"], bonne: 1 },
+    { q: "Quel chanteur français a chanté La Vie en rose ?", r: ["Édith Piaf", "Dalida", "Barbara"], bonne: 0 },
+    { q: "Comment appelle-t-on la personne qui dirige un orchestre ?", r: ["Le chef d'orchestre", "Le pianiste", "Le compositeur"], bonne: 0 },
+    { q: "Quel groupe a chanté Bohemian Rhapsody ?", r: ["Queen", "ABBA", "Pink Floyd"], bonne: 0 }
   ]
 };
 
-let theme, index, points;
+const choixNombres = [10, 20, 30];
+let themeChoisi = null;
+let nombreChoisi = null;
+let liste = [];
+let index = 0;
+let points = 0;
 
-function demarrer(t) {
-  theme = t; index = 0; points = 0;
-  document.getElementById('accueil').classList.add('cache');
-  document.getElementById('fin').classList.add('cache');
-  document.getElementById('jeu').classList.remove('cache');
+function melanger(tableau) {
+  const copie = tableau.slice();
+  for (let i = copie.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const tmp = copie[i]; copie[i] = copie[j]; copie[j] = tmp;
+  }
+  return copie;
+}
+
+function construireAccueil() {
+  const zoneThemes = document.getElementById('themes');
+  zoneThemes.innerHTML = '';
+  Object.keys(themes).forEach(function(cle) {
+    const t = themes[cle];
+    const b = document.createElement('button');
+    b.className = 'theme';
+    b.style.background = t.couleur;
+    b.innerHTML = '<span>' + t.icone + '</span>' + t.nom;
+    b.onclick = function() {
+      themeChoisi = cle;
+      document.querySelectorAll('.theme').forEach(function(x) { x.classList.remove('choisi'); });
+      b.classList.add('choisi');
+      verifier();
+    };
+    zoneThemes.appendChild(b);
+  });
+
+  const zoneNombres = document.getElementById('nombres');
+  zoneNombres.innerHTML = '';
+  choixNombres.forEach(function(n) {
+    const b = document.createElement('button');
+    b.className = 'nombre';
+    b.textContent = n;
+    b.onclick = function() {
+      nombreChoisi = n;
+      document.querySelectorAll('.nombre').forEach(function(x) { x.classList.remove('choisi'); });
+      b.classList.add('choisi');
+      verifier();
+    };
+    zoneNombres.appendChild(b);
+  });
+}
+
+function verifier() {
+  document.getElementById('lancer').disabled = !(themeChoisi && nombreChoisi);
+}
+
+function montrer(id) {
+  ['accueil', 'jeu', 'fin'].forEach(function(x) {
+    document.getElementById(x).classList.toggle('cache', x !== id);
+  });
+}
+
+function demarrer() {
+  const toutes = melanger(quiz[themeChoisi]);
+  liste = toutes.slice(0, Math.min(nombreChoisi, toutes.length));
+  index = 0;
+  points = 0;
+  montrer('jeu');
   afficher();
 }
 
 function afficher() {
-  const q = quiz[theme][index];
-  document.getElementById('progression').textContent = 'Question ' + (index + 1) + ' sur ' + quiz[theme].length;
+  const q = liste[index];
+  document.getElementById('progression').textContent = 'Question ' + (index + 1) + ' sur ' + liste.length;
+  document.getElementById('points').textContent = points + ' point' + (points > 1 ? 's' : '');
+  document.getElementById('barre').style.width = (index / liste.length * 100) + '%';
   document.getElementById('question').textContent = q.q;
+
+  const ordre = melanger(q.r.map(function(texte, i) { return { texte: texte, bonne: i === q.bonne }; }));
   const zone = document.getElementById('reponses');
   zone.innerHTML = '';
-  q.r.forEach(function(texte, i) {
+  ordre.forEach(function(choix) {
     const b = document.createElement('button');
-    b.className = 'choix';
-    b.textContent = texte;
-    b.onclick = function() { repondre(i, b); };
+    b.className = 'reponse';
+    b.textContent = choix.texte;
+    b.onclick = function() { repondre(choix.bonne, b); };
     zone.appendChild(b);
+    b.dataset.bonne = choix.bonne ? '1' : '0';
   });
 }
 
-function repondre(i, bouton) {
-  const q = quiz[theme][index];
-  const boutons = document.querySelectorAll('#reponses button');
-  boutons.forEach(function(b) { b.disabled = true; });
-  if (i === q.bonne) { points++; bouton.classList.add('bonne'); }
-  else { bouton.classList.add('mauvaise'); boutons[q.bonne].classList.add('bonne'); }
+function repondre(estBonne, bouton) {
+  const boutons = document.querySelectorAll('.reponse');
+  boutons.forEach(function(b) {
+    b.disabled = true;
+    if (b.dataset.bonne === '1') { b.classList.add('bonne'); }
+  });
+  if (estBonne) { points++; } else { bouton.classList.add('mauvaise'); }
+  document.getElementById('points').textContent = points + ' point' + (points > 1 ? 's' : '');
   setTimeout(function() {
     index++;
-    if (index < quiz[theme].length) { afficher(); } else { terminer(); }
+    if (index < liste.length) { afficher(); } else { terminer(); }
   }, 1200);
 }
 
 function terminer() {
-  document.getElementById('jeu').classList.add('cache');
-  document.getElementById('fin').classList.remove('cache');
-  document.getElementById('score').textContent = 'Ton score : ' + points + ' sur ' + quiz[theme].length;
+  montrer('fin');
+  const total = liste.length;
+  const ratio = points / total;
+  let emoji = '💪';
+  let message = 'Continue, tu vas y arriver !';
+  if (ratio >= 0.9) { emoji = '🏆'; message = 'Incroyable, tu es un champion !'; }
+  else if (ratio >= 0.7) { emoji = '🎉'; message = 'Bravo, très beau score !'; }
+  else if (ratio >= 0.5) { emoji = '😄'; message = 'Pas mal du tout !'; }
+  document.getElementById('emoji').textContent = emoji;
+  document.getElementById('score').textContent = 'Ton score : ' + points + ' sur ' + total;
+  document.getElementById('message').textContent = message;
 }
 
-function retour() {
-  document.getElementById('fin').classList.add('cache');
-  document.getElementById('accueil').classList.remove('cache');
+function rejouer() { demarrer(); }
+
+function accueil() {
+  themeChoisi = null;
+  nombreChoisi = null;
+  construireAccueil();
+  verifier();
+  montrer('accueil');
 }
+
+construireAccueil();
 </script>
 </body>
 </html>
